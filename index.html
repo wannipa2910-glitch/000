@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ห้องแล็บเคมีมหัศจรรย์: จับคู่สารประกอบอินทรีย์</title>
+    <style>
+        /* CSS สำหรับ UI: เรียบง่าย น่าสนใจ สีสันสดใส เหมาะวัย青少年 */
+        body { font-family: Arial, sans-serif; background-color: #f0f8ff; margin: 0; padding: 20px; text-align: center; }
+        h1 { color: #4b0082; font-size: 24px; }
+        #game-container { max-width: 800px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .level { display: none; } /* ซ่อนระดับอื่น */
+        .active { display: block; } /* แสดงระดับปัจจุบัน */
+        .question-area, .option-area { display: flex; flex-wrap: wrap; justify-content: space-around; }
+        .question, .option { width: 150px; height: 100px; margin: 10px; padding: 10px; border: 2px dashed #ccc; border-radius: 5px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+        .question { background: #e6f7ff; border-style: solid; }
+        .option { background: #fffacd; }
+        .matched { background: #90ee90; border-color: green; } /* สีเขียวเมื่อถูก */
+        .wrong { background: #ffb6c1; border-color: red; animation: shake 0.5s; } /* สีแดงเมื่อผิด + เขย่า */
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        #score { font-size: 18px; color: #228b22; }
+        #reward { font-size: 20px; color: #ffd700; display: none; }
+        button { padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 10px; }
+        button:hover { background: #45a049; }
+        /* ใช้ emoji สำหรับกราฟิก: ตัวละคร ฉาก */
+        #lab-bg { font-size: 50px; margin-bottom: 10px; } /* ⚗️🧪 */
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="lab-bg">🧑‍🔬⚗️🧪 ห้องแล็บเคมีมหัศจรรย์!</div>
+        <h1>จับคู่สารประกอบอินทรีย์ให้ถูกเพื่อปลดล็อกยาวิเศษ! 🎉</h1>
+        <p>ลากตัวเลือกจากขวาไปวางในช่องคำถามทางซ้าย ถ้าถูกได้คะแนน +10 ผิดหัก -2 ลองใหม่ได้!</p>
+        <p id="score">คะแนน: 0</p>
+        <p id="reward">ยินดีด้วย! คุณได้ ⭐⭐⭐ รางวัลนักเคมีเยี่ยม!</p>
+
+        <!-- ระดับ 1: ประเภทสารและสูตรทั่วไป -->
+        <div id="level1" class="level active">
+            <h2>ระดับ 1: จับคู่ประเภทสารอินทรีย์กับสูตรทั่วไป</h2>
+            <div class="question-area">
+                <div class="question" data-match="alkane">แอลเคน (Alkane)</div>
+                <div class="question" data-match="alkene">แอลคีน (Alkene)</div>
+                <div class="question" data-match="alkyne">แอลไคน์ (Alkyne)</div>
+            </div>
+            <div class="option-area">
+                <div class="option" draggable="true">CₙH₂ₙ₊₂ (พันธะเดี่ยว)</div>
+                <div class="option" draggable="true">CₙH₂ₙ (พันธะคู่)</div>
+                <div class="option" draggable="true">CₙH₂ₙ₋₂ (พันธะสาม)</div>
+            </div>
+        </div>
+
+        <!-- ระดับ 2: หมู่ฟังก์ชันและชื่อ -->
+        <div id="level2" class="level">
+            <h2>ระดับ 2: จับคู่หมู่ฟังก์ชันกับชื่อ</h2>
+            <div class="question-area">
+                <div class="question" data-match="alcohol">-OH</div>
+                <div class="question" data-match="carboxylic">-COOH</div>
+                <div class="question" data-match="amine">-NH₂</div>
+            </div>
+            <div class="option-area">
+                <div class="option" draggable="true">แอลกอฮอล์ (Alcohol)</div>
+                <div class="option" draggable="true">กรดคาร์บอกซิลิก (Carboxylic Acid)</div>
+                <div class="option" draggable="true">เอมีน (Amine)</div>
+            </div>
+        </div>
+
+        <!-- ระดับ 3: โครงสร้างและชื่อ IUPAC -->
+        <div id="level3" class="level">
+            <h2>ระดับ 3: จับคู่ชื่อ IUPAC กับโครงสร้างแบบเส้นพันธะ</h2>
+            <div class="question-area">
+                <div class="question" data-match="ethane">CH₃-CH₃ (โครงสร้างย่อ)</div>
+                <div class="question" data-match="ethene">CH₂=CH₂ (โครงสร้างเส้น)</div>
+                <div class="question" data-match="ethanol">CH₃-CH₂-OH (สูตรโมเลกุล C₂H₆O)</div>
+            </div>
+            <div class="option-area">
+                <div class="option" draggable="true">อีเทน (Ethane)</div>
+                <div class="option" draggable="true">อีทีน (Ethene)</div>
+                <div class="option" draggable="true">เอทานอล (Ethanol)</div>
+            </div>
+        </div>
+
+        <button id="reset">รีเซ็ตระดับนี้ 🔄</button>
+        <button id="next-level">ระดับถัดไป ➡️</button>
+    </div>
+
+    <script>
+        // JavaScript สำหรับกลไกเกม: Drag-drop, คะแนน, ระดับ
+        let currentLevel = 1;
+        let score = 0;
+        let draggedItem = null;
+
+        // ฟังก์ชันเริ่มต้น: ตั้ง event listeners สำหรับ drag
+        function initDragDrop() {
+            const options = document.querySelectorAll('.option');
+            const questions = document.querySelectorAll('.question');
+
+            options.forEach(option => {
+                option.addEventListener('dragstart', (e) => {
+                    draggedItem = option;
+                    e.dataTransfer.setData('text', option.textContent);
+                });
+            });
+
+            questions.forEach(question => {
+                question.addEventListener('dragover', (e) => e.preventDefault());
+                question.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (draggedItem && !question.classList.contains('matched')) {
+                        const matchKey = question.getAttribute('data-match');
+                        const optionText = draggedItem.textContent.toLowerCase().trim();
+                        let isCorrect = false;
+
+                        // ตรวจสอบการจับคู่ (ปรับตามเนื้อหาเคมีที่ถูกต้อง)
+                        if (currentLevel === 1) {
+                            isCorrect = (matchKey === 'alkane' && optionText.includes('cₙh₂ₙ₊₂')) ||
+                                        (matchKey === 'alkene' && optionText.includes('cₙh₂ₙ')) ||
+                                        (matchKey === 'alkyne' && optionText.includes('cₙh₂ₙ₋₂'));
+                        } else if (currentLevel === 2) {
+                            isCorrect = (matchKey === 'alcohol' && optionText.includes('แอลกอฮอล์')) ||
+                                        (matchKey === 'carboxylic' && optionText.includes('กรดคาร์บอกซิลิก')) ||
+                                        (matchKey === 'amine' && optionText.includes('เอมีน'));
+                        } else if (currentLevel === 3) {
+                            isCorrect = (matchKey === 'ethane' && optionText.includes('อีเทน')) ||
+                                        (matchKey === 'ethene' && optionText.includes('อีทีน')) ||
+                                        (matchKey === 'ethanol' && optionText.includes('เอทานอล'));
+                        }
+
+                        if (isCorrect) {
+                            question.classList.add('matched');
+                            question.textContent += ' ✅ ' + draggedItem.textContent; // แสดงคำอธิบายสั้น
+                            score += 10;
+                            draggedItem.remove(); // ลบตัวเลือกที่ใช้แล้ว
+                            checkLevelComplete();
+                        } else {
+                            question.classList.add('wrong');
+                            setTimeout(() => question.classList.remove('wrong'), 1000);
+                            score -= 2;
+                        }
+                        updateScore();
+                    }
+                });
+            });
+        }
+
+        // อัปเดตคะแนน
+        function updateScore() {
+            document.getElementById('score').textContent = 'คะแนน: ' + score;
+        }
+
+        // ตรวจสอบว่าผ่านระดับไหม
+        function checkLevelComplete() {
+            const questions = document.querySelectorAll(`#level${currentLevel} .question`);
+            if (Array.from(questions).every(q => q.classList.contains('matched'))) {
+                document.getElementById('reward').style.display = 'block';
+                document.getElementById('next-level').style.display = 'block';
+            }
+        }
+
+        // รีเซ็ตระดับ
+        document.getElementById('reset').addEventListener('click', () => {
+            location.reload(); // รีเซ็ตทั้งเกมง่ายๆ
+        });
+
+        // ไประดับถัดไป
+        document.getElementById('next-level').addEventListener('click', () => {
+            document.getElementById(`level${currentLevel}`).classList.remove('active');
+            currentLevel++;
+            if (currentLevel > 3) {
+                alert('ยินดีด้วย! คุณผ่านทุกระดับแล้ว 🏆');
+                return;
+            }
+            document.getElementById(`level${currentLevel}`).classList.add('active');
+            document.getElementById('reward').style.display = 'none';
+            initDragDrop(); // รีเซ็ต drag สำหรับระดับใหม่
+        });
+
+        // เริ่มเกม
+        initDragDrop();
+    </script>
+</body>
+</html>
